@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Netzwerkmaske – Interaktive Einführung</title>
+  <style>
+    :root{
+      --bg:#f5f7fb;
+      --card:#ffffff;
+      --text:#1f2937;
+      --muted:#6b7280;
+      --accent:#2563eb;
+      --accent2:#0f766e;
+      --good:#15803d;
+      --warn:#b45309;
+      --border:#dbe3ee;
+      --netz:#dbeafe;
+      --host:#dcfce7;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      font-family:Arial, Helvetica, sans-serif;
+      background:var(--bg);
+      color:var(--text);
+      line-height:1.45;
+    }
+    .wrap{
+      max-width:1500px;
+      margin:0 auto;
+      padding:20px;
+    }
+    h1,h2{margin:0 0 10px}
+    h1{font-size:2rem}
+    h2{font-size:1.35rem; margin-top:10px}
+    p{margin:8px 0}
+    .hero{
+      background:linear-gradient(135deg,#e0ecff,#f0fdf4);
+      border:1px solid var(--border);
+      border-radius:18px;
+      padding:22px;
+      margin-bottom:16px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:20px;
+      flex-wrap:wrap;
+    }
+    .hero-text{flex:1 1 520px}
+    .hero-media{
+      display:flex;
+      align-items:center;
+      gap:14px;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+    }
+    .hero-media img{
+      background:#fff;
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:10px;
+      object-fit:contain;
+      box-shadow:0 4px 12px rgba(31,41,55,.05);
+    }
+    .hero-media img.logo{
+      max-height:90px;
+      max-width:220px;
+      width:auto;
+      height:auto;
+    }
+    .hero-media img.qr{
+      max-height:110px;
+      max-width:110px;
+      width:auto;
+      height:auto;
+    }
+    .grid{
+      display:grid;
+      gap:16px;
+      grid-template-columns:repeat(2,minmax(460px,1fr));
+    }
+    .card{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:18px;
+      padding:18px;
+      box-shadow:0 6px 16px rgba(31,41,55,.06);
+      min-width:0;
+    }
+    .span-2{grid-column:span 2;}
+    .row{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+    .ip-box{
+      display:flex;
+      flex-wrap:nowrap;
+      align-items:center;
+      gap:0;
+      margin:12px 0;
+      font-size:1.35rem;
+      font-weight:bold;
+      overflow-x:auto;
+      padding-bottom:4px;
+    }
+    .octet{
+      padding:10px 14px;
+      border:1px solid var(--border);
+      min-width:84px;
+      text-align:center;
+      background:white;
+      flex:0 0 auto;
+    }
+    .dot{padding:0 6px; font-size:1.2rem; flex:0 0 auto}
+    .mono{font-family:"Consolas","Courier New",monospace}
+    .big{font-size:1.08rem}
+    .pill{
+      display:inline-block;
+      padding:6px 10px;
+      border-radius:999px;
+      font-size:.92rem;
+      margin:4px 6px 0 0;
+      border:1px solid var(--border);
+    }
+    .pill.netz{background:var(--netz); border-color:#93c5fd}
+    .pill.host{background:var(--host); border-color:#86efac}
+    .bit-row{
+      display:grid;
+      grid-template-columns:repeat(32,minmax(10px,1fr));
+      gap:2px;
+      margin:12px 0 6px;
+    }
+    .bit{
+      height:18px;
+      border-radius:4px;
+      border:1px solid rgba(0,0,0,.06);
+    }
+    .bit.netz{background:var(--netz)}
+    .bit.host{background:var(--host)}
+    .bit-labels{
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:8px;
+      font-size:.85rem;
+      color:var(--muted);
+    }
+    .bit-labels div{text-align:center}
+    button{
+      border:none;
+      background:var(--accent);
+      color:white;
+      padding:10px 14px;
+      border-radius:12px;
+      cursor:pointer;
+      font-size:1rem;
+    }
+    button.alt{background:var(--accent2)}
+    .btn-group{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px}
+    input[type="number"], select{
+      padding:10px 12px;
+      border-radius:10px;
+      border:1px solid #cbd5e1;
+      font-size:1rem;
+      width:90px;
+    }
+    .wide{width:120px}
+    .result{
+      margin-top:12px;
+      padding:12px;
+      background:#f8fafc;
+      border:1px solid var(--border);
+      border-radius:12px;
+      overflow-x:auto;
+    }
+    table{
+      width:100%;
+      border-collapse:collapse;
+      margin-top:10px;
+      table-layout:fixed;
+    }
+    th,td{
+      border:1px solid var(--border);
+      padding:10px;
+      text-align:left;
+      vertical-align:top;
+      word-break:break-word;
+    }
+    th{background:#eef2ff}
+    .good{color:var(--good); font-weight:bold}
+    .warn{color:var(--warn); font-weight:bold}
+    .small{font-size:.93rem; color:var(--muted)}
+    .steps li{margin:8px 0}
+    footer{
+      margin-top:22px;
+      text-align:center;
+      color:var(--muted);
+      font-size:.92rem;
+      padding:10px 0 20px;
+    }
+    footer a{
+      color:var(--muted);
+      text-decoration:none;
+      border-bottom:1px solid #cbd5e1;
+    }
+    footer a:hover{
+      color:var(--accent);
+      border-bottom-color:var(--accent);
+    }
+    @media (max-width: 1100px){
+      .grid{grid-template-columns:1fr;}
+      .span-2{grid-column:span 1;}
+    }
+    @media (max-width: 700px){
+      h1{font-size:1.6rem}
+      .octet{min-width:70px; padding:8px 10px}
+      .ip-box{font-size:1.1rem}
+      .hero{padding:18px}
+      .hero-media img.logo{max-height:72px}
+      .hero-media img.qr{max-height:88px; max-width:88px}
+      .bit-row{grid-template-columns:repeat(16,minmax(10px,1fr));}
+      .bit-labels{grid-template-columns:repeat(2,1fr);}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <div class="hero-text">
+        <h1>Netzwerkmaske – Interaktive Einführung</h1>
+        <p class="big">Ziel: schnell verstehen, <strong>wie sich eine IPv4-Adresse aus 32 Bit zusammensetzt</strong> und <strong>wie die Netzwerkmaske Netzanteil und Hostanteil festlegt</strong>.</p>
+      </div>
+      <div class="hero-media">
+        <img src="QRCode.png" alt="QR-Code zur Seite" class="qr">
+        <img src="FTS_logo.png" alt="FTS Logo" class="logo">
+      </div>
+    </section>
+
+    <div class="grid">
+      <section class="card">
+        <h2>1. Aufbau einer IPv4-Adresse</h2>
+        <p>Eine IPv4-Adresse besteht aus <strong>4 Blöcken mit jeweils 8 Bit</strong>.</p>
+        <div class="ip-box">
+          <span class="octet">8 Bit</span><span class="dot">.</span>
+          <span class="octet">8 Bit</span><span class="dot">.</span>
+          <span class="octet">8 Bit</span><span class="dot">.</span>
+          <span class="octet">8 Bit</span>
+        </div>
+        <p class="mono big">8 + 8 + 8 + 8 = 32 Bit</p>
+        <p>Beispiel:</p>
+        <div class="ip-box">
+          <span class="octet">192</span><span class="dot">.</span>
+          <span class="octet">168</span><span class="dot">.</span>
+          <span class="octet">0</span><span class="dot">.</span>
+          <span class="octet">11</span>
+        </div>
+        <p class="small">Jeder Block kann Werte von 0 bis 255 annehmen.</p>
+      </section>
+
+      <section class="card">
+        <h2>2. Aufteilung in Netzanteil und Hostanteil</h2>
+        <p>Die <strong>Netzwerkmaske</strong> legt fest, welcher Teil der 32 Bit zum <strong>Netzwerk</strong> gehört und welcher Teil den <strong>einzelnen Host</strong> beschreibt.</p>
+        <div class="row">
+          <span class="pill netz">Blau = Netzanteil</span>
+          <span class="pill host">Grün = Hostanteil</span>
+        </div>
+        <div class="btn-group">
+          <button onclick="setExample('24')">Beispiel /24</button>
+          <button class="alt" onclick="setExample('23')">Beispiel /23</button>
+          <button onclick="setExample('22')">Beispiel /22</button>
+          <button class="alt" onclick="setExample('21')">Beispiel /21</button>
+        </div>
+        <div class="result">
+          <p><strong>IP-Adresse:</strong> <span id="ipText" class="mono">192.168.0.11</span></p>
+          <p><strong>Maske:</strong> <span id="maskText" class="mono">255.255.255.0</span> = <span id="cidrText" class="mono">/24</span></p>
+          <div id="ipVisual" class="ip-box"></div>
+          <div id="bitVisual" class="bit-row"></div>
+          <div class="bit-labels">
+            <div>1. Block = 8 Bit</div>
+            <div>2. Block = 8 Bit</div>
+            <div>3. Block = 8 Bit</div>
+            <div>4. Block = 8 Bit</div>
+          </div>
+          <p id="cidrExplain" class="big"></p>
+          <p id="cidrHint" class="small"></p>
+        </div>
+      </section>
+
+      <section class="card span-2">
+        <h2>3. Warum heißt das /24, /23 oder /22?</h2>
+        <p>Eine IPv4-Adresse hat <strong>32 Bit</strong>. Die Zahl hinter dem Schrägstrich sagt, <strong>wie viele Bits zum Netzwerk gehören</strong>.</p>
+        <table>
+          <thead>
+            <tr><th>Schreibweise</th><th>Bedeutung</th><th>Maske</th><th>Nutzbare Geräte</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="mono">/24</td><td>24 Bit Netz, 8 Bit Host</td><td class="mono">255.255.255.0</td><td>254</td></tr>
+            <tr><td class="mono">/23</td><td>23 Bit Netz, 9 Bit Host</td><td class="mono">255.255.254.0</td><td>510</td></tr>
+            <tr><td class="mono">/22</td><td>22 Bit Netz, 10 Bit Host</td><td class="mono">255.255.252.0</td><td>1022</td></tr>
+          </tbody>
+        </table>
+        <p><strong>Erklärung:</strong> Bei <span class="mono">/23</span> liegt die Grenze im 3. Block. Das heißt: Der 3. Block gehört <strong>teilweise</strong> zum Netzanteil und <strong>teilweise</strong> zum Hostanteil. Deshalb ist in Kachel 2 die 3. Position gemischt dargestellt und nicht komplett grün oder komplett blau.</p>
+      </section>
+
+      <section class="card">
+        <h2>4. Netzwerkadresse und Broadcastadresse</h2>
+        <p>In jedem Netzwerk sind zwei Adressen reserviert:</p>
+        <ul class="steps">
+          <li><strong>Netzwerkadresse</strong>: bezeichnet das gesamte Netzwerk</li>
+          <li><strong>Broadcastadresse</strong>: Nachricht an alle Geräte im Netzwerk</li>
+        </ul>
+        <div class="result">
+          <p><strong>Beispiel /24:</strong> <span class="mono">192.168.0.0/24</span></p>
+          <p class="mono">Netzwerkadresse: 192.168.0.0</p>
+          <p class="mono">Erste Hostadresse: 192.168.0.1</p>
+          <p class="mono">Letzte Hostadresse: 192.168.0.254</p>
+          <p class="mono">Broadcastadresse: 192.168.0.255</p>
+          <hr style="border:none;border-top:1px solid var(--border); margin:12px 0;">
+          <p><strong>Beispiel /23:</strong> <span class="mono">192.168.0.0/23</span></p>
+          <p class="mono">Netzwerkadresse: 192.168.0.0</p>
+          <p class="mono">Erste Hostadresse: 192.168.0.1</p>
+          <p class="mono">Letzte Hostadresse: 192.168.1.254</p>
+          <p class="mono">Broadcastadresse: 192.168.1.255</p>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>5. Interaktiver Prüfer: gleiches Netzwerk?</h2>
+        <p>Wähle eine Maske und vergleiche zwei IP-Adressen.</p>
+        <div class="row">
+          <label>Maske
+            <select id="maskSelect" class="wide" onchange="checkSameNetwork()">
+              <option value="24">/24</option>
+              <option value="23">/23</option>
+              <option value="22">/22</option>
+            </select>
+          </label>
+        </div>
+        <div class="row" style="margin-top:10px;">
+          <input id="a1" type="number" min="0" max="255" value="192" onchange="checkSameNetwork()">
+          <input id="a2" type="number" min="0" max="255" value="168" onchange="checkSameNetwork()">
+          <input id="a3" type="number" min="0" max="255" value="0" onchange="checkSameNetwork()">
+          <input id="a4" type="number" min="0" max="255" value="15" onchange="checkSameNetwork()">
+        </div>
+        <div class="small">IP-Adresse 1</div>
+        <div class="row" style="margin-top:10px;">
+          <input id="b1" type="number" min="0" max="255" value="192" onchange="checkSameNetwork()">
+          <input id="b2" type="number" min="0" max="255" value="168" onchange="checkSameNetwork()">
+          <input id="b3" type="number" min="0" max="255" value="0" onchange="checkSameNetwork()">
+          <input id="b4" type="number" min="0" max="255" value="200" onchange="checkSameNetwork()">
+        </div>
+        <div class="small">IP-Adresse 2</div>
+        <div id="sameNetworkResult" class="result"></div>
+      </section>
+
+      <section class="card span-2">
+        <h2>6. Schneller Vergleich /24, /23 und /22</h2>
+        <table>
+          <thead>
+            <tr><th>Netz</th><th>Bereich</th><th>Geräte</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono">192.168.0.0/24</td>
+              <td class="mono">192.168.0.1 – 192.168.0.254</td>
+              <td>254</td>
+            </tr>
+            <tr>
+              <td class="mono">192.168.0.0/23</td>
+              <td class="mono">192.168.0.1 – 192.168.1.254</td>
+              <td>510</td>
+            </tr>
+            <tr>
+              <td class="mono">192.168.0.0/22</td>
+              <td class="mono">192.168.0.1 – 192.168.3.254</td>
+              <td>1022</td>
+            </tr>
+          </tbody>
+        </table>
+        <p>Man sieht: <strong>/22</strong> ist noch größer als <strong>/23</strong>. Das Prinzip setzt sich immer weiter fort.</p>
+      </section>
+    </div>
+
+    <footer>
+      <a href="impressum_netzwerkmaske.html">Impressum / Rechtliches</a>
+    </footer>
+  </div>
+
+  <script>
+    function ipToInt(ip){
+      return ((ip[0] << 24) >>> 0) + ((ip[1] << 16) >>> 0) + ((ip[2] << 8) >>> 0) + (ip[3] >>> 0);
+    }
+    function intToIp(num){
+      return [
+        (num >>> 24) & 255,
+        (num >>> 16) & 255,
+        (num >>> 8) & 255,
+        num & 255
+      ].join('.');
+    }
+    function networkInfo(ip, cidr){
+      const mask = cidr === 0 ? 0 : (0xFFFFFFFF << (32 - cidr)) >>> 0;
+      const ipInt = ipToInt(ip);
+      const network = ipInt & mask;
+      const broadcast = (network | (~mask >>> 0)) >>> 0;
+      const first = cidr === 32 ? network : network + 1;
+      const last = cidr === 32 ? network : broadcast - 1;
+      return {
+        mask: intToIp(mask),
+        network: intToIp(network),
+        broadcast: intToIp(broadcast),
+        first: intToIp(first),
+        last: intToIp(last),
+        usable: Math.max(0, Math.pow(2, 32 - cidr) - 2)
+      };
+    }
+    function octetBg(networkBitsInOctet){
+      if(networkBitsInOctet >= 8) return 'var(--netz)';
+      if(networkBitsInOctet <= 0) return 'var(--host)';
+      const pct = (networkBitsInOctet / 8) * 100;
+      return `linear-gradient(to right, var(--netz) 0 ${pct}%, var(--host) ${pct}% 100%)`;
+    }
+    function renderIpVisual(ip, cidr){
+      const vis = document.getElementById('ipVisual');
+      const bitVis = document.getElementById('bitVisual');
+      vis.innerHTML = '';
+      bitVis.innerHTML = '';
+      let remaining = cidr;
+      const bitsPerOctet = [];
+      for(let i=0;i<4;i++){
+        const bitsHere = Math.max(0, Math.min(8, remaining));
+        bitsPerOctet.push(bitsHere);
+        remaining -= bitsHere;
+      }
+      ip.forEach((oct, idx) => {
+        const span = document.createElement('span');
+        span.className = 'octet';
+        span.style.background = octetBg(bitsPerOctet[idx]);
+        span.textContent = oct;
+        vis.appendChild(span);
+        if (idx < 3){
+          const dot = document.createElement('span');
+          dot.className = 'dot';
+          dot.textContent = '.';
+          vis.appendChild(dot);
+        }
+      });
+      for(let i=0;i<32;i++){
+        const bit = document.createElement('div');
+        bit.className = 'bit ' + (i < cidr ? 'netz' : 'host');
+        bitVis.appendChild(bit);
+      }
+    }
+    function setExample(type){
+      let ip = [192,168,0,11];
+      let cidr = parseInt(type, 10);
+      const info = networkInfo(ip, cidr);
+      document.getElementById('ipText').textContent = ip.join('.');
+      document.getElementById('maskText').textContent = info.mask;
+      document.getElementById('cidrText').textContent = '/' + cidr;
+      document.getElementById('cidrExplain').innerHTML = cidr + ' Bit gehören zum <strong>Netzwerk</strong>, ' + (32-cidr) + ' Bit gehören zum <strong>Host</strong>.';
+      let hint = '';
+      if (cidr === 24) {
+        hint = 'Bei <span class="mono">/24</span> endet der Netzanteil genau nach dem 3. Block.';
+      } else if (cidr === 23) {
+        hint = 'Bei <span class="mono">/23</span> liegt die Grenze <strong>im 3. Block</strong>: 7 Bit Netzanteil und 1 Bit Hostanteil.';
+      } else if (cidr === 22) {
+        hint = 'Bei <span class="mono">/22</span> liegen im 3. Block <strong>6 Bit Netzanteil</strong> und <strong>2 Bit Hostanteil</strong>.';
+      } else if (cidr === 21) {
+        hint = 'Bei <span class="mono">/21</span> liegen im 3. Block <strong>5 Bit Netzanteil</strong> und <strong>3 Bit Hostanteil</strong>.';
+      }
+      document.getElementById('cidrHint').innerHTML = hint;
+      renderIpVisual(ip, cidr);
+    }
+    function getIp(prefix){
+      return [1,2,3,4].map(n => {
+        const v = parseInt(document.getElementById(prefix+n).value, 10);
+        return isNaN(v) ? 0 : Math.max(0, Math.min(255, v));
+      });
+    }
+    function checkSameNetwork(){
+      const cidr = parseInt(document.getElementById('maskSelect').value, 10);
+      const ipA = getIp('a');
+      const ipB = getIp('b');
+      const infoA = networkInfo(ipA, cidr);
+      const infoB = networkInfo(ipB, cidr);
+      const same = infoA.network === infoB.network;
+      const box = document.getElementById('sameNetworkResult');
+      box.innerHTML = `
+        <p><strong>Maske:</strong> <span class="mono">${infoA.mask}</span> = <span class="mono">/${cidr}</span></p>
+        <p><strong>Netzwerk von IP 1:</strong> <span class="mono">${infoA.network}</span></p>
+        <p><strong>Netzwerk von IP 2:</strong> <span class="mono">${infoB.network}</span></p>
+        <p class="${same ? 'good' : 'warn'}">${same ? 'Ja, beide liegen im gleichen Netzwerk.' : 'Nein, die beiden liegen in unterschiedlichen Netzwerken.'}</p>
+      `;
+    }
+    setExample('24');
+    checkSameNetwork();
+  </script>
+</body>
+</html>
