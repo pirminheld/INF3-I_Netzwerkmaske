@@ -219,6 +219,7 @@
       .bit-row{grid-template-columns:repeat(16,minmax(10px,1fr));}
       .bit-labels{grid-template-columns:repeat(2,1fr);}
     }
+  .mask-columns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.3em;max-width:48rem;margin:.75em 0}.mask-columns>*{text-align:center;padding:.5em 0;background:#e4f0f3;color:#123442;border-radius:.3em;font:600 clamp(.7rem,2.4vw,1.3rem)/1.3 monospace}.card summary{cursor:pointer}.and-scroll{overflow-x:auto;margin-top:1em}.and-table td{font-family:monospace;text-align:center;white-space:nowrap}.and-table th{text-align:left}.and-table td:nth-child(4){font-weight:bold}.and-table tr[hidden]{display:none}
   </style>
 </head>
 <body>
@@ -255,6 +256,25 @@
         <p class="small">Jeder Block kann Werte von 0 bis 255 annehmen.</p>
       </section>
 
+      <section class="card span-2">
+        <h2>1a. Von der Dezimalmaske zur Binärmaske</h2>
+        <p>Jede Zahl steht für ein Oktett. Wie sieht dieselbe Maske mit acht Bits pro Oktett aus?</p>
+        <div class="mask-columns"><b>255</b><b>255</b><b>255</b><b>0</b></div>
+        <details><summary>Binärdarstellung einblenden</summary>
+          <div class="mask-columns"><code>11111111</code><code>11111111</code><code>11111111</code><code>00000000</code></div>
+          <p>255 = 128 + 64 + 32 + 16 + 8 + 4 + 2 + 1. Bei 0 sind alle acht Bits null. Die Maske hat 24 führende Einsen: <strong>/24</strong>.</p>
+        </details>
+      </section>
+      <section class="card span-2">
+        <h2>1b. Wie findet PC B seine Netzadresse?</h2>
+        <p>PC B hat die IP-Adresse <strong>192.168.1.42</strong>. Er verknüpft jedes IP-Bit mit dem Maskenbit an derselben Stelle: Eine <strong>1</strong> in der Maske übernimmt das IP-Bit, eine <strong>0</strong> setzt das Ergebnis auf 0.</p>
+        <label>Maske für PC B <select id="andPrefix"><option value="24">/24</option><option value="23">/23</option></select></label>
+        <div class="and-scroll"><table class="and-table"><thead><tr><th>Binärdarstellung</th><th>1. Oktett</th><th>2. Oktett</th><th>3. Oktett</th><th>4. Oktett</th></tr></thead><tbody>
+          <tr id="andIp"><th>IP-Adresse</th></tr><tr id="andMask"><th>UND Netzmaske</th></tr><tr id="andResult" hidden><th>= Netzadresse</th></tr></tbody></table></div>
+        <p id="andPrompt">Welche Netzadresse ergibt sich?</p>
+        <button id="andToggle" aria-expanded="false" aria-controls="andResult andExplain">Ergebnis einblenden</button>
+        <p id="andExplain" hidden></p>
+      </section>
       <section class="card">
         <h2>2. Aufteilung in Netzanteil und Hostanteil</h2>
         <p>Die <strong>Netzwerkmaske</strong> legt fest, welcher Teil der 32 Bit zum <strong>Netzwerk</strong> gehört und welcher Teil den <strong>einzelnen Host</strong> beschreibt.</p>
@@ -491,6 +511,32 @@
         <p class="${same ? 'good' : 'warn'}">${same ? 'Ja, beide liegen im gleichen Netzwerk.' : 'Nein, die beiden liegen in unterschiedlichen Netzwerken.'}</p>
       `;
     }
+
+    const andPrefix = document.getElementById('andPrefix');
+    const andToggle = document.getElementById('andToggle');
+    function showMaskCalculation(reveal) {
+      const ip = [192,168,1,42];
+      const prefix = Number(andPrefix.value);
+      const info = networkInfo(ip,prefix);
+      function fillOctets(id, values) {
+        const row = document.getElementById(id);
+        while (row.cells.length > 1) row.deleteCell(-1);
+        for (const value of values) row.insertCell().textContent = Number(value).toString(2).padStart(8,'0');
+      }
+      fillOctets('andIp',ip);
+      fillOctets('andMask',info.mask.split('.'));
+      fillOctets('andResult',info.network.split('.'));
+      document.getElementById('andResult').hidden = !reveal;
+      document.getElementById('andPrompt').textContent = 'Dezimalmaske: ' + info.mask + '. Welche Netzadresse ergibt sich?';
+      const explanation = document.getElementById('andExplain');
+      explanation.hidden = !reveal;
+      explanation.textContent = 'Netzadresse: ' + info.network + '/' + prefix + '. ' + (prefix === 24 ? 'Im dritten Oktett bleiben alle acht IP-Bits erhalten. Vergleiche jetzt mit /23.' : 'Im dritten Oktett wird aus 00000001 UND 11111110 die 00000000. Das letzte Bit dieses Oktetts gehört jetzt zum Hostanteil.');
+      andToggle.setAttribute('aria-expanded',String(reveal));
+      andToggle.textContent = reveal ? 'Ergebnis ausblenden' : 'Ergebnis einblenden';
+    }
+    andToggle.addEventListener('click',()=>showMaskCalculation(andToggle.getAttribute('aria-expanded') === 'false'));
+    andPrefix.addEventListener('change',()=>showMaskCalculation(false));
+    showMaskCalculation(false);
     setExample('24');
     checkSameNetwork();
   </script>
